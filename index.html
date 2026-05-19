@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MPI - Sifat-sifat Cahaya</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;900&amp;display=swap" rel="stylesheet">
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/editing_sdk.js"></script>
+  <style>
+        * { font-family: 'DM Sans', sans-serif; }
+        .screen { display: none; }
+        .screen.active { display: flex; }
+        @keyframes fadeInUp { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:translateY(0); } }
+        @keyframes pulse { 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.05); } }
+        .animate-fade-in { animation: fadeInUp 0.6s ease forwards; }
+        .animate-pulse-slow { animation: pulse 2s ease infinite; }
+        .btn-hover:hover { transform: scale(1.05); box-shadow: 0 8px 25px rgba(59,130,246,0.4); }
+        .btn-hover { transition: all 0.2s ease; }
+        .tab-active { background: #2563eb; color: white; }
+        .drag-word { cursor: grab; user-select: none; }
+        .drag-word.dragging { opacity: 0.5; }
+        .drop-zone { min-width: 80px; min-height: 32px; border: 2px dashed #93c5fd; border-radius: 6px; display: inline-block; vertical-align: middle; }
+        .drop-zone.filled { border-color: #22c55e; background: #dcfce7; }
+        .mark-word { cursor: pointer; padding: 2px 4px; border-radius: 4px; transition: background 0.2s; }
+        .mark-word.selected { background: #bfdbfe; border: 1px solid #2563eb; }
+        .mark-word.correct { background: #bbf7d0; border: 1px solid #16a34a; }
+        .mark-word.incorrect { background: #fecaca; border: 1px solid #dc2626; }
+    </style>
+  <script src="/_sdk/resizing_sdk.js" type="text/javascript"></script>
+ </head>
+ <body data-template-id="__page-root" class="min-h-screen w-full overflow-x-hidden" style="background: linear-gradient(135deg, rgb(30, 58, 95), rgb(37, 99, 235));"><!-- HOME BUTTON --> <button id="home-btn" onclick="playClick();showScreen('menu')" class="fixed top-4 left-4 z-50 bg-white/90 backdrop-blur rounded-full p-2 shadow-lg btn-hover hidden" aria-label="Home"> <i data-lucide="home" style="width:24px;height:24px;color:#2563eb;"></i> </button> <!-- SETTINGS BUTTON --> <button id="settings-btn" onclick="playClick();toggleSettings()" class="fixed top-4 right-4 z-50 bg-white/90 backdrop-blur rounded-full p-2 shadow-lg btn-hover hidden" aria-label="Settings"> <i data-lucide="settings" style="width:24px;height:24px;color:#2563eb;"></i> </button> <!-- SETTINGS PANEL -->
+  <div id="settings-panel" class="fixed top-16 right-4 z-50 bg-white rounded-xl shadow-2xl p-4 w-64 hidden"><label class="flex items-center justify-between mb-3"> <span class="font-medium text-gray-700">Musik Latar</span> <input type="checkbox" id="music-toggle" checked="" onchange="toggleMusic()" class="w-5 h-5 accent-blue-600"> </label> <label class="block"> <span class="font-medium text-gray-700 text-sm">Volume</span> <input type="range" id="volume-slider" min="0" max="100" value="50" oninput="setVolume(this.value)" class="w-full mt-1 accent-blue-600"> </label>
+  </div><!-- SPLASH SCREEN -->
+  <div id="splash" class="screen active flex-col items-center justify-center min-h-screen w-full bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-900 text-white text-center p-6">
+   <div class="animate-fade-in">
+    <div class="text-6xl mb-4">
+     💡
+    </div>
+    <h1 data-template-id="splash-title" class="canva-text text-4xl md:text-5xl font-black mb-3" style="color: rgb(255, 255, 255); font-weight: 900; font-style: normal; font-size: 32px;">Sifat-sifat Cahaya</h1>
+    <p data-template-id="splash-subtitle" class="canva-text text-lg md:text-xl opacity-90 mb-2" style="color: rgb(224, 231, 255); font-weight: 400; font-style: normal; font-size: 16px;">Media Pembelajaran Interaktif - Fisika Kelas X</p>
+    <p data-template-id="splash-class" class="canva-text text-sm opacity-70 mb-8" style="color: rgb(147, 197, 253); font-weight: 400; font-style: normal; font-size: 16px;">Kurikulum Merdeka 2026</p><button onclick="playClick();showScreen('name-input')" data-template-id="splash-start-btn" class="canva-button btn-hover animate-pulse-slow bg-yellow-400 text-blue-900 font-bold text-xl px-10 py-4 rounded-full shadow-lg" style="background: rgb(250, 204, 21); color: rgb(30, 58, 95); font-weight: bold; font-style: normal; font-size: 16px;">MULAI</button>
+   </div>
+   <p data-template-id="splash-dev" class="canva-text absolute bottom-4 text-xs opacity-60" style="color: rgb(148, 163, 184); font-weight: 400; font-style: normal; font-size: 16px;">Pengembang: Suci Mega Dian Sari | 2026</p>
+  </div><!-- NAME INPUT -->
+  <div id="name-input" class="screen flex-col items-center justify-center min-h-screen w-full bg-gradient-to-br from-blue-50 to-blue-100 p-6">
+   <div class="bg-white rounded-2xl shadow-xl p-8 w-full max-w-md animate-fade-in">
+    <h2 data-template-id="name-title" class="canva-text text-2xl font-bold text-center text-blue-800 mb-6" style="color: rgb(30, 64, 175); font-weight: bold; font-style: normal; font-size: 24px;">Selamat Datang!</h2><label for="student-name-input" data-template-id="name-label" class="canva-text block text-sm font-medium text-gray-600 mb-2" style="color: rgb(75, 85, 99); font-weight: 500; font-style: normal; font-size: 16px;">Masukkan Nama Lengkap:</label> <input id="student-name-input" type="text" maxlength="50" class="w-full px-4 py-3 border-2 border-blue-200 rounded-xl focus:border-blue-500 focus:outline-none text-lg" placeholder="Masukkan nama lengkap..."> <button onclick="playClick();submitName()" data-template-id="name-submit-btn" class="canva-button btn-hover w-full mt-4 bg-blue-600 text-white font-bold py-3 rounded-xl" style="background: rgb(37, 99, 235); color: rgb(255, 255, 255); font-weight: bold; font-style: normal; font-size: 16px;">Lanjutkan</button>
+    <p id="name-error" class="text-red-500 text-sm mt-2 hidden">Silakan masukkan nama Anda.</p>
+   </div>
+  </div><!-- MAIN MENU -->
+  <div id="menu" class="screen flex-col items-center min-h-screen w-full bg-gradient-to-br from-blue-50 to-indigo-100 p-6 pt-16">
+   <div class="animate-fade-in text-center mb-8">
+    <h2 data-template-id="menu-title" class="canva-text text-3xl font-bold text-blue-800" style="color: rgb(30, 58, 95); font-weight: bold; font-style: normal; font-size: 24px;">Menu Utama</h2>
+    <p id="menu-greeting" class="text-blue-600 mt-1"></p>
+   </div>
+   <div class="grid grid-cols-2 gap-4 w-full max-w-lg"><button onclick="playClick();showScreen('beranda')" class="btn-hover bg-white rounded-2xl p-6 shadow-lg flex flex-col items-center gap-2">
+     <div class="w-14 h-14 bg-blue-100 rounded-full flex items-center justify-center">
+      <i data-lucide="home" style="width:28px;height:28px;color:#2563eb;"></i>
+     </div><span data-template-id="menu-beranda" class="canva-text font-bold text-blue-800" style="color: rgb(30, 64, 175); font-weight: bold; font-style: normal; font-size: 16px;">BERANDA</span> </button> <button onclick="playClick();showScreen('materi')" class="btn-hover bg-white rounded-2xl p-6 shadow-lg flex flex-col items-center gap-2">
+     <div class="w-14 h-14 bg-green-100 rounded-full flex items-center justify-center">
+      <i data-lucide="book-open" style="width:28px;height:28px;color:#16a34a;"></i>
+     </div><span data-template-id="menu-materi" class="canva-text font-bold text-green-700" style="color: rgb(21, 128, 61); font-weight: bold; font-style: normal; font-size: 16px;">MATERI</span> </button> <button onclick="playClick();showScreen('simulasi')" class="btn-hover bg-white rounded-2xl p-6 shadow-lg flex flex-col items-center gap-2">
+     <div class="w-14 h-14 bg-purple-100 rounded-full flex items-center justify-center">
+      <i data-lucide="flask-conical" style="width:28px;height:28px;color:#7c3aed;"></i>
+     </div><span data-template-id="menu-simulasi" class="canva-text font-bold text-purple-700" style="color: rgb(107, 33, 168); font-weight: bold; font-style: normal; font-size: 16px;">SIMULASI</span> </button> <button onclick="playClick();showScreen('kuis')" class="btn-hover bg-white rounded-2xl p-6 shadow-lg flex flex-col items-center gap-2">
+     <div class="w-14 h-14 bg-orange-100 rounded-full flex items-center justify-center">
+      <i data-lucide="gamepad-2" style="width:28px;height:28px;color:#ea580c;"></i>
+     </div><span data-template-id="menu-kuis" class="canva-text font-bold text-orange-700" style="color: rgb(194, 65, 12); font-weight: bold; font-style: normal; font-size: 16px;">KUIS</span> </button>
+   </div>
+  </div><!-- BERANDA -->
+  <div id="beranda" class="screen flex-col items-center min-h-screen w-full bg-gradient-to-br from-blue-50 to-white p-6 pt-16">
+   <div class="max-w-2xl w-full animate-fade-in">
+    <h2 data-template-id="beranda-title" class="canva-text text-2xl font-bold text-blue-800 mb-4" style="color: rgb(30, 64, 175); font-weight: bold; font-style: normal; font-size: 24px;">Beranda</h2>
+    <div class="bg-white rounded-2xl shadow-lg overflow-hidden mb-4"><img data-template-id="beranda-hero" class="canva-image w-full h-48 object-cover" loading="lazy" src="https://images.pexels.com/photos/11734794/pexels-photo-11734794.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1280" alt="Colorful dispersion of light through a prism creating a vibrant rainbow spectrum on a dark background.">
+    </div>
+    <div class="bg-white rounded-xl p-5 shadow">
+     <p data-template-id="beranda-desc" class="canva-text text-gray-700 leading-relaxed" style="color: rgb(55, 65, 81); font-weight: 400; font-style: normal; font-size: 16px;">Selamat datang di Media Pembelajaran Interaktif mata pelajaran Fisika. Pada modul ini kamu akan mempelajari sifat-sifat cahaya yang meliputi: merambat lurus, pemantulan, pembiasan, dan dispersi.</p>
+     <h3 data-template-id="beranda-tp-title" class="canva-text font-bold text-blue-700 mt-4 mb-2" style="color: rgb(29, 78, 216); font-weight: bold; font-style: normal; font-size: 19px;">Tujuan Pembelajaran:</h3>
+     <p data-template-id="beranda-tp" class="canva-text text-gray-600" style="color: rgb(75, 85, 99); font-weight: 400; font-style: normal; font-size: 16px;">Siswa dapat mengidentifikasi sifat-sifat cahaya melalui materi, simulasi, dan kuis interaktif.</p>
+    </div>
+   </div>
+  </div><!-- MATERI -->
+  <div id="materi" class="screen flex-col items-center min-h-screen w-full bg-gradient-to-br from-green-50 to-white p-6 pt-16">
+   <div class="max-w-2xl w-full animate-fade-in">
+    <h2 data-template-id="materi-title" class="canva-text text-2xl font-bold text-green-800 mb-4" style="color: rgb(22, 101, 52); font-weight: bold; font-style: normal; font-size: 24px;">Materi Pembelajaran</h2>
+    <div class="flex flex-wrap gap-2 mb-4" id="materi-tabs"><button onclick="playClick();showTab(0)" class="tab-btn tab-active px-4 py-2 rounded-full text-sm font-medium transition">Merambat Lurus</button> <button onclick="playClick();showTab(1)" class="tab-btn px-4 py-2 rounded-full text-sm font-medium bg-gray-200 transition">Pemantulan</button> <button onclick="playClick();showTab(2)" class="tab-btn px-4 py-2 rounded-full text-sm font-medium bg-gray-200 transition">Pembiasan</button> <button onclick="playClick();showTab(3)" class="tab-btn px-4 py-2 rounded-full text-sm font-medium bg-gray-200 transition">Dispersi</button>
+    </div>
+    <div id="tab-content-0" class="tab-content bg-white rounded-xl p-5 shadow">
+     <h3 class="font-bold text-lg text-green-700 mb-2">Cahaya Merambat Lurus</h3><img data-template-id="materi-img-1" class="canva-image w-full h-40 object-cover rounded-lg mb-3" loading="lazy" src="https://images.pexels.com/photos/1252890/pexels-photo-1252890.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800" alt="A stunning view of the Milky Way galaxy filling the night sky">
+     <p class="text-gray-700 leading-relaxed">Cahaya merambat lurus adalah sifat dasar cahaya yang menunjukkan bahwa cahaya bergerak dalam garis lurus. Contohnya: bayangan benda terbentuk karena cahaya tidak bisa berbelok melewati benda tak tembus cahaya. Eksperimen: Jika tiga lubang karton diluruskan, cahaya lilin bisa terlihat dari ujung terakhir.</p>
+    </div>
+    <div id="tab-content-1" class="tab-content bg-white rounded-xl p-5 shadow hidden">
+     <h3 class="font-bold text-lg text-green-700 mb-2">Pemantulan Cahaya</h3><img data-template-id="materi-img-2" class="canva-image w-full h-40 object-cover rounded-lg mb-3" loading="lazy" src="https://images.pexels.com/photos/1910236/pexels-photo-1910236.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800" alt="Vibrant abstract image with dynamic red and blue light streaks">
+     <p class="text-gray-700 leading-relaxed">Pemantulan (refleksi) terjadi ketika cahaya mengenai permukaan dan dipantulkan kembali. Ada dua jenis: pemantulan teratur (cermin) dan pemantulan baur (permukaan kasar). Hukum pemantulan: sudut datang = sudut pantul.</p>
+    </div>
+    <div id="tab-content-2" class="tab-content bg-white rounded-xl p-5 shadow hidden">
+     <h3 class="font-bold text-lg text-green-700 mb-2">Pembiasan Cahaya</h3><img data-template-id="materi-img-3" class="canva-image w-full h-40 object-cover rounded-lg mb-3" loading="lazy" src="https://images.pexels.com/photos/5191239/pexels-photo-5191239.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800" alt="Close-up of a water droplet showcasing vibrant rainbow refraction">
+     <p class="text-gray-700 leading-relaxed">Pembiasan (refraksi) adalah peristiwa pembelokan arah rambat cahaya saat melewati dua medium berbeda kerapatannya. Contoh: pensil terlihat patah dalam air, dasar kolam terlihat lebih dangkal. Dirumuskan dalam Hukum Snellius.</p>
+    </div>
+    <div id="tab-content-3" class="tab-content bg-white rounded-xl p-5 shadow hidden">
+     <h3 class="font-bold text-lg text-green-700 mb-2">Dispersi Cahaya</h3><img data-template-id="materi-img-4" class="canva-image w-full h-40 object-cover rounded-lg mb-3" loading="lazy" src="https://images.pexels.com/photos/3845161/pexels-photo-3845161.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800" alt="A glass prism creates a vivid rainbow reflection">
+     <p class="text-gray-700 leading-relaxed">Dispersi adalah penguraian cahaya putih menjadi spektrum warna (merah, jingga, kuning, hijau, biru, nila, ungu) saat melewati prisma. Pelangi adalah contoh dispersi cahaya alami oleh tetesan air hujan.</p>
+    </div>
+   </div>
+  </div><!-- SIMULASI (10 soal campuran) -->
+  <div id="simulasi" class="screen flex-col items-center min-h-screen w-full bg-gradient-to-br from-purple-50 to-white p-6 pt-16">
+   <div class="max-w-2xl w-full animate-fade-in">
+    <h2 data-template-id="simulasi-title" class="canva-text text-2xl font-bold text-purple-800 mb-2" style="color: rgb(88, 28, 135); font-weight: bold; font-style: normal; font-size: 24px;">Simulasi Interaktif</h2>
+    <div class="flex justify-between items-center mb-4"><span id="sim-progress" class="text-sm text-purple-600 font-medium">Soal 1/10</span> <span id="sim-score-display" class="text-sm font-bold text-purple-700">Skor: 0</span>
+    </div>
+    <div id="sim-question-area" class="bg-white rounded-xl p-5 shadow min-h-[250px]"></div><button id="sim-next-btn" onclick="playClick();nextSimQuestion()" class="btn-hover mt-4 bg-purple-600 text-white font-bold py-3 px-8 rounded-xl hidden">Selanjutnya →</button>
+    <div id="sim-result" class="hidden bg-white rounded-xl p-6 shadow text-center">
+     <div class="text-4xl mb-3">
+      🎉
+     </div>
+     <h3 class="text-xl font-bold text-purple-800">Simulasi Selesai!</h3>
+     <p id="sim-final-score" class="text-lg text-purple-600 mt-2"></p><button onclick="playClick();showCertificate('simulasi')" class="btn-hover mt-4 bg-yellow-400 text-blue-900 font-bold py-3 px-8 rounded-xl">Lihat Sertifikat</button>
+    </div>
+   </div>
+  </div><!-- KUIS -->
+  <div id="kuis" class="screen flex-col items-center min-h-screen w-full bg-gradient-to-br from-orange-50 to-white p-6 pt-16">
+   <div class="max-w-2xl w-full animate-fade-in">
+    <h2 data-template-id="kuis-title" class="canva-text text-2xl font-bold text-orange-800 mb-4" style="color: rgb(154, 52, 18); font-weight: bold; font-style: normal; font-size: 24px;">Kuis &amp; Permainan</h2>
+    <div id="kuis-menu" class="grid grid-cols-2 gap-4"><button onclick="playClick();startQuizGame(0)" class="btn-hover bg-white rounded-xl p-5 shadow text-left">
+      <div class="text-2xl mb-2">
+       🧩
+      </div><h4 class="font-bold text-orange-800">Tebak Sifat</h4><p class="text-xs text-gray-500">Cocokkan sifat cahaya</p></button> <button onclick="playClick();startQuizGame(1)" class="btn-hover bg-white rounded-xl p-5 shadow text-left">
+      <div class="text-2xl mb-2">
+       ⚡
+      </div><h4 class="font-bold text-orange-800">Kilat Jawab</h4><p class="text-xs text-gray-500">Jawab cepat &amp; tepat</p></button> <button onclick="playClick();startQuizGame(2)" class="btn-hover bg-white rounded-xl p-5 shadow text-left">
+      <div class="text-2xl mb-2">
+       🎯
+      </div><h4 class="font-bold text-orange-800">Benar Salah</h4><p class="text-xs text-gray-500">Tentukan pernyataan</p></button> <button onclick="playClick();startQuizGame(3)" class="btn-hover bg-white rounded-xl p-5 shadow text-left">
+      <div class="text-2xl mb-2">
+       🏆
+      </div><h4 class="font-bold text-orange-800">Tantangan Akhir</h4><p class="text-xs text-gray-500">5 level progresif</p></button>
+    </div>
+    <div id="kuis-game-area" class="hidden">
+     <div class="flex justify-between items-center mb-3"><span id="kuis-level" class="text-sm font-bold text-orange-600"></span> <span id="kuis-game-score" class="text-sm font-bold text-orange-700">Skor: 0</span>
+     </div>
+     <div id="kuis-question" class="bg-white rounded-xl p-5 shadow min-h-[200px]"></div><button id="kuis-next" onclick="playClick();nextQuizQ()" class="btn-hover mt-4 bg-orange-500 text-white font-bold py-3 px-8 rounded-xl hidden">Selanjutnya →</button>
+    </div>
+    <div id="kuis-result" class="hidden bg-white rounded-xl p-6 shadow text-center">
+     <div class="text-4xl mb-3">
+      🏅
+     </div>
+     <h3 class="text-xl font-bold text-orange-800">Kuis Selesai!</h3>
+     <p id="kuis-final-score" class="text-lg text-orange-600 mt-2"></p>
+     <div class="flex gap-3 justify-center mt-4"><button onclick="playClick();showKuisMenu()" class="btn-hover bg-gray-200 text-gray-700 font-bold py-2 px-6 rounded-xl">Kembali</button> <button onclick="playClick();showCertificate('kuis')" class="btn-hover bg-yellow-400 text-blue-900 font-bold py-2 px-6 rounded-xl">Sertifikat</button>
+     </div>
+    </div>
+   </div>
+  </div><!-- CERTIFICATE -->
+  <div id="certificate" class="screen flex-col items-center justify-center min-h-screen w-full bg-gradient-to-br from-yellow-50 to-amber-100 p-6">
+   <div class="animate-fade-in bg-white rounded-3xl shadow-2xl p-8 md:p-12 max-w-lg w-full text-center border-4 border-yellow-300 relative overflow-hidden">
+    <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-yellow-400 via-amber-400 to-yellow-400"></div>
+    <div class="text-5xl mb-3">
+     🏆
+    </div>
+    <h2 data-template-id="cert-title" class="canva-text text-2xl font-black text-blue-800 mb-1" style="color: rgb(30, 64, 175); font-weight: 900; font-style: normal; font-size: 24px;">SERTIFIKAT PENCAPAIAN</h2>
+    <p data-template-id="cert-subtitle" class="canva-text text-sm text-gray-500 mb-4" style="color: rgb(107, 114, 128); font-weight: 400; font-style: normal; font-size: 16px;">Media Pembelajaran Sifat-sifat Cahaya</p>
+    <p class="text-gray-600 text-sm">Diberikan kepada:</p>
+    <p id="cert-name" class="text-2xl font-black text-blue-700 my-2"></p>
+    <p class="text-gray-600 text-sm">Atas penyelesaian pembelajaran</p>
+    <p data-template-id="cert-topic" class="canva-text font-bold text-green-700 mt-1" style="color: rgb(21, 128, 61); font-weight: bold; font-style: normal; font-size: 16px;">Sifat-sifat Cahaya - Fisika Kelas X</p>
+    <p id="cert-score-text" class="text-sm text-gray-500 mt-3"></p>
+    <p id="cert-date" class="text-xs text-gray-400 mt-4"></p><button onclick="playClick();showScreen('menu')" class="btn-hover mt-6 bg-blue-600 text-white font-bold py-2 px-6 rounded-xl">Kembali ke Menu</button>
+   </div>
+  </div>
+  <script>
+// ===== STATE =====
+let studentName = '';
+let currentScreen = 'splash';
+let simScore = 0, simIndex = 0;
+let quizGameType = 0, quizLevel = 0, quizScore = 0, quizIndex = 0;
+let musicOn = true, audioCtx, bgGain, sfxGain;
+let currentData = [];
+
+// ===== AUDIO =====
+function initAudio() {
+    if (audioCtx) return;
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    bgGain = audioCtx.createGain();
+    bgGain.gain.value = 0.3;
+    bgGain.connect(audioCtx.destination);
+    sfxGain = audioCtx.createGain();
+    sfxGain.gain.value = 0.5;
+    sfxGain.connect(audioCtx.destination);
+    playBgMusic();
+}
+
+function playBgMusic() {
+    if (!audioCtx || !musicOn) return;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = 440;
+    g.gain.value = 0.05;
+    osc.connect(g);
+    g.connect(bgGain);
+    const now = audioCtx.currentTime;
+    const notes = [261.6,329.6,392,523.2,392,329.6];
+    notes.forEach((n,i) => { osc.frequency.setValueAtTime(n, now + i*0.8); });
+    osc.start(now);
+    osc.stop(now + notes.length * 0.8);
+    osc.onended = () => { if(musicOn) setTimeout(playBgMusic, 500); };
+}
+
+function playClick() {
+    initAudio();
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    osc.type = 'square';
+    osc.frequency.value = 800;
+    const g = audioCtx.createGain();
+    g.gain.value = 0.1;
+    osc.connect(g);
+    g.connect(sfxGain);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.05);
+}
+
+function playCorrect() {
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    osc.type = 'sine'; osc.frequency.value = 600;
+    const g = audioCtx.createGain(); g.gain.value = 0.15;
+    osc.connect(g); g.connect(sfxGain);
+    osc.start(); osc.frequency.setValueAtTime(800, audioCtx.currentTime+0.1);
+    osc.stop(audioCtx.currentTime + 0.2);
+}
+
+function playWrong() {
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    osc.type = 'sawtooth'; osc.frequency.value = 200;
+    const g = audioCtx.createGain(); g.gain.value = 0.1;
+    osc.connect(g); g.connect(sfxGain);
+    osc.start(); osc.stop(audioCtx.currentTime + 0.2);
+}
+
+function toggleMusic() { musicOn = document.getElementById('music-toggle').checked; if(musicOn && audioCtx) playBgMusic(); }
+function setVolume(v) { if(bgGain) bgGain.gain.value = v/100 * 0.5; if(sfxGain) sfxGain.gain.value = v/100; }
+function toggleSettings() { document.getElementById('settings-panel').classList.toggle('hidden'); }
+
+// ===== NAVIGATION =====
+function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    currentScreen = id;
+    const showHome = id !== 'splash' && id !== 'name-input';
+    document.getElementById('home-btn').classList.toggle('hidden', !showHome);
+    document.getElementById('settings-btn').classList.toggle('hidden', !showHome);
+    document.getElementById('settings-panel').classList.add('hidden');
+    if (id === 'menu') document.getElementById('menu-greeting').textContent = `Halo, ${studentName}! 👋`;
+}
+
+// ===== NAME =====
+function submitName() {
+    const input = document.getElementById('student-name-input');
+    const name = input.value.trim();
+    if (!name) { document.getElementById('name-error').classList.remove('hidden'); return; }
+    document.getElementById('name-error').classList.add('hidden');
+    studentName = name;
+    showScreen('menu');
+}
+
+// ===== MATERI TABS =====
+function showTab(idx) {
+    document.querySelectorAll('.tab-btn').forEach((b,i) => {
+        b.classList.toggle('tab-active', i===idx);
+        b.classList.toggle('bg-gray-200', i!==idx);
+    });
+    document.querySelectorAll('.tab-content').forEach((c,i) => c.classList.toggle('hidden', i!==idx));
+}
+
+// ===== SIMULASI =====
+const simQuestions = [
+    {type:'mc',q:'Cahaya merambat lurus dibuktikan dengan...',opts:['Pembentukan bayangan','Pelangi','Kolam dangkal','Cermin'],ans:0},
+    {type:'mc',q:'Hukum pemantulan menyatakan bahwa...',opts:['Sudut datang = sudut pantul','Cahaya berbelok','Cahaya terurai','Cahaya diserap'],ans:0},
+    {type:'mc',q:'Pembiasan cahaya terjadi karena...',opts:['Perbedaan kerapatan medium','Permukaan halus','Warna cahaya','Intensitas cahaya'],ans:0},
+    {type:'drag',q:'Lengkapi: Dispersi adalah penguraian cahaya putih menjadi ___.',words:['spektrum warna','bayangan','pantulan'],ans:'spektrum warna'},
+    {type:'drag',q:'Lengkapi: Pensil terlihat patah dalam air karena ___.', words:['pembiasan','dispersi','pemantulan'],ans:'pembiasan'},
+    {type:'mark',q:'Pilih kata yang merupakan sifat cahaya:',text:'Cahaya memiliki sifat merambat lurus, dipantulkan, dibiaskan, dan didispersikan oleh prisma.',answers:['merambat','dipantulkan','dibiaskan','didispersikan']},
+    {type:'mc',q:'Pelangi adalah contoh peristiwa...',opts:['Dispersi','Refleksi','Difraksi','Interferensi'],ans:0},
+    {type:'mc',q:'Cermin datar menghasilkan pemantulan...',opts:['Teratur','Baur','Dispersi','Difraksi'],ans:0},
+    {type:'drag',q:'Lengkapi: Hukum Snellius menjelaskan tentang ___.',words:['pembiasan cahaya','pemantulan cahaya','dispersi'],ans:'pembiasan cahaya'},
+    {type:'mark',q:'Pilih contoh peristiwa pembiasan:',text:'Pensil patah dalam air, dasar kolam dangkal, pelangi di langit, bayangan pohon.',answers:['Pensil','dangkal']}
+];
+
+function startSimulasi() { simScore=0; simIndex=0; renderSimQuestion(); }
+function renderSimQuestion() {
+    if(simIndex >= simQuestions.length) { showSimResult(); return; }
+    const q = simQuestions[simIndex];
+    document.getElementById('sim-progress').textContent = `Soal ${simIndex+1}/10`;
+    document.getElementById('sim-score-display').textContent = `Skor: ${simScore}`;
+    document.getElementById('sim-next-btn').classList.add('hidden');
+    document.getElementById('sim-result').classList.add('hidden');
+    const area = document.getElementById('sim-question-area');
+    area.classList.remove('hidden');
+
+    if(q.type==='mc') renderMC(area, q, 'sim');
+    else if(q.type==='drag') renderDrag(area, q, 'sim');
+    else if(q.type==='mark') renderMark(area, q, 'sim');
+}
+
+function renderMC(area, q, prefix) {
+    area.innerHTML = `<p class="font-semibold text-gray-800 mb-4">${q.q}</p>
+        <div class="space-y-2">${q.opts.map((o,i)=>`<button onclick="checkMC(${i},${q.ans},'${prefix}')" class="mc-opt w-full text-left px-4 py-3 rounded-lg border-2 border-gray-200 hover:border-blue-400 transition font-medium">${o}</button>`).join('')}</div>`;
+}
+
+function checkMC(sel, ans, prefix) {
+    const btns = document.querySelectorAll('.mc-opt');
+    btns.forEach((b,i)=>{ b.disabled=true; b.classList.add(i===ans?'border-green-500 bg-green-50':''); if(i===sel&&sel!==ans) b.classList.add('border-red-500 bg-red-50'); });
+    if(sel===ans){ if(prefix==='sim') simScore++; else quizScore++; playCorrect(); } else playWrong();
+    document.getElementById(prefix+'-next-btn').classList.remove('hidden');
+}
+
+function renderDrag(area, q, prefix) {
+    const id = 'drop-'+simIndex;
+    area.innerHTML = `<p class="font-semibold text-gray-800 mb-4">${q.q}</p>
+        <div class="mb-4"><span class="drop-zone inline-flex items-center justify-center px-3 py-1 text-sm" id="${id}" ondrop="dropWord(event,'${prefix}')" ondragover="event.preventDefault()"></span></div>
+        <div class="flex flex-wrap gap-2">${q.words.map(w=>`<span class="drag-word bg-blue-100 text-blue-800 px-3 py-1 rounded-lg font-medium cursor-grab" draggable="true" ondragstart="event.dataTransfer.setData('text','${w}')">${w}</span>`).join('')}</div>`;
+}
+
+function dropWord(e, prefix) {
+    e.preventDefault();
+    const word = e.dataTransfer.getData('text');
+    const q = prefix==='sim' ? simQuestions[simIndex] : quizQuestions[quizGameType][quizIndex];
+    e.target.textContent = word;
+    e.target.classList.add('filled');
+    if(word===q.ans){ if(prefix==='sim') simScore++; else quizScore++; e.target.classList.add('!border-green-500','!bg-green-50'); playCorrect(); }
+    else { e.target.classList.add('!border-red-500','!bg-red-50'); playWrong(); }
+    document.getElementById(prefix+'-next-btn').classList.remove('hidden');
+}
+
+function renderMark(area, q, prefix) {
+    const words = q.text.split(/(\s+)/);
+    area.innerHTML = `<p class="font-semibold text-gray-800 mb-4">${q.q}</p>
+        <p class="leading-loose text-lg" id="mark-area">${words.map(w => {
+            const clean = w.replace(/[.,]/g,'');
+            if(clean.trim()) return `<span class="mark-word" onclick="toggleMark(this,'${prefix}')">${w}</span>`;
+            return w;
+        }).join('')}</p>
+        <button onclick="checkMarks('${prefix}')" class="btn-hover mt-4 bg-blue-500 text-white font-medium py-2 px-6 rounded-lg">Periksa</button>`;
+}
+
+function toggleMark(el, prefix) { playClick(); el.classList.toggle('selected'); }
+function checkMarks(prefix) {
+    const q = prefix==='sim' ? simQuestions[simIndex] : quizQuestions[quizGameType][quizIndex];
+    const marked = document.querySelectorAll('.mark-word.selected');
+    let correct = 0;
+    document.querySelectorAll('.mark-word').forEach(el => {
+        const clean = el.textContent.replace(/[.,]/g,'').trim();
+        const isAnswer = q.answers.some(a => clean.toLowerCase().includes(a.toLowerCase()));
+        if(el.classList.contains('selected')) {
+            if(isAnswer) { el.classList.add('correct'); correct++; } else el.classList.add('incorrect');
+        } else if(isAnswer) { el.classList.add('correct'); }
+        el.onclick = null;
+    });
+    if(correct > 0) { if(prefix==='sim') simScore++; else quizScore++; playCorrect(); } else playWrong();
+    document.getElementById(prefix+'-next-btn').classList.remove('hidden');
+}
+
+function nextSimQuestion() { simIndex++; renderSimQuestion(); }
+function showSimResult() {
+    document.getElementById('sim-question-area').classList.add('hidden');
+    document.getElementById('sim-next-btn').classList.add('hidden');
+    document.getElementById('sim-result').classList.remove('hidden');
+    document.getElementById('sim-final-score').textContent = `Skor Anda: ${simScore}/10`;
+    saveScore('simulasi', simScore);
+}
+
+// ===== KUIS =====
+const quizQuestions = [
+    // Game 0: Tebak Sifat (5 levels)
+    [{type:'mc',q:'Level 1: Bayangan terbentuk karena cahaya bersifat...',opts:['Merambat lurus','Dipantulkan','Dibiaskan','Didispersikan'],ans:0},
+     {type:'mc',q:'Level 2: Cermin memantulkan cahaya secara...',opts:['Teratur','Baur','Acak','Dispersi'],ans:0},
+     {type:'mc',q:'Level 3: Sendok terlihat bengkok dalam air karena...',opts:['Pembiasan','Pemantulan','Dispersi','Difraksi'],ans:0},
+     {type:'mc',q:'Level 4: Prisma menguraikan cahaya putih menjadi...',opts:['7 warna spektrum','2 warna','Hitam putih','1 warna'],ans:0},
+     {type:'mc',q:'Level 5: Sifat cahaya yang menyebabkan pelangi adalah...',opts:['Dispersi','Refleksi','Difraksi','Polarisasi'],ans:0}],
+    // Game 1: Kilat Jawab
+    [{type:'mc',q:'Level 1: Cahaya termasuk gelombang...',opts:['Elektromagnetik','Mekanik','Bunyi','Air'],ans:0},
+     {type:'mc',q:'Level 2: Kecepatan cahaya ≈ ... m/s',opts:['3×10⁸','3×10⁶','3×10¹⁰','3×10⁴'],ans:0},
+     {type:'mc',q:'Level 3: Medium yang tidak bisa ditembus cahaya disebut...',opts:['Opak','Transparan','Translusen','Reflektif'],ans:0},
+     {type:'mc',q:'Level 4: Indeks bias air ≈ ...',opts:['1,33','1,00','2,42','1,50'],ans:0},
+     {type:'mc',q:'Level 5: Warna dengan panjang gelombang terpendek...',opts:['Ungu','Merah','Hijau','Kuning'],ans:0}],
+    // Game 2: Benar Salah
+    [{type:'mc',q:'Level 1: Cahaya bisa merambat dalam ruang hampa.',opts:['Benar','Salah'],ans:0},
+     {type:'mc',q:'Level 2: Sudut datang selalu lebih besar dari sudut pantul.',opts:['Salah','Benar'],ans:0},
+     {type:'mc',q:'Level 3: Pembiasan terjadi saat cahaya melewati medium berbeda.',opts:['Benar','Salah'],ans:0},
+     {type:'mc',q:'Level 4: Pelangi terjadi karena pemantulan cahaya saja.',opts:['Salah','Benar'],ans:0},
+     {type:'mc',q:'Level 5: Cahaya putih terdiri dari satu warna.',opts:['Salah','Benar'],ans:0}],
+    // Game 3: Tantangan Akhir
+    [{type:'mc',q:'Level 1: Sifat cahaya ada ... macam yang dipelajari di SMA.',opts:['4','2','6','8'],ans:0},
+     {type:'mc',q:'Level 2: Alat yang menguraikan cahaya putih...',opts:['Prisma','Lensa','Cermin','Filter'],ans:0},
+     {type:'drag',q:'Level 3: Lengkapi: Cahaya merambat dengan kecepatan ___.',words:['3×10⁸ m/s','340 m/s','1500 m/s'],ans:'3×10⁸ m/s'},
+     {type:'mc',q:'Level 4: Fenomena fatamorgana disebabkan oleh...',opts:['Pembiasan','Pemantulan','Dispersi','Difraksi'],ans:0},
+     {type:'drag',q:'Level 5: Lengkapi: Hukum pemantulan ditemukan oleh ___.',words:['Snellius','Newton','Einstein'],ans:'Snellius'}]
+];
+
+function startQuizGame(type) {
+    quizGameType=type; quizLevel=0; quizScore=0; quizIndex=0;
+    document.getElementById('kuis-menu').classList.add('hidden');
+    document.getElementById('kuis-game-area').classList.remove('hidden');
+    document.getElementById('kuis-result').classList.add('hidden');
+    renderQuizQ();
+}
+
+function renderQuizQ() {
+    const questions = quizQuestions[quizGameType];
+    if(quizIndex >= questions.length) { showQuizResult(); return; }
+    const q = questions[quizIndex];
+    document.getElementById('kuis-level').textContent = `Level ${quizIndex+1}/${questions.length}`;
+    document.getElementById('kuis-game-score').textContent = `Skor: ${quizScore}`;
+    document.getElementById('kuis-next').classList.add('hidden');
+    const area = document.getElementById('kuis-question');
+    if(q.type==='mc') renderMC(area, q, 'kuis');
+    else if(q.type==='drag') renderDrag(area, q, 'kuis');
+    else if(q.type==='mark') renderMark(area, q, 'kuis');
+}
+
+function nextQuizQ() { quizIndex++; renderQuizQ(); }
+function showQuizResult() {
+    document.getElementById('kuis-game-area').classList.add('hidden');
+    document.getElementById('kuis-result').classList.remove('hidden');
+    document.getElementById('kuis-final-score').textContent = `Skor: ${quizScore}/${quizQuestions[quizGameType].length}`;
+    saveScore('kuis', quizScore);
+}
+function showKuisMenu() {
+    document.getElementById('kuis-menu').classList.remove('hidden');
+    document.getElementById('kuis-game-area').classList.add('hidden');
+    document.getElementById('kuis-result').classList.add('hidden');
+}
+
+// ===== CERTIFICATE =====
+function showCertificate(source) {
+    document.getElementById('cert-name').textContent = studentName;
+    const now = new Date();
+    document.getElementById('cert-date').textContent = now.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+    const score = source==='simulasi' ? simScore : quizScore;
+    const total = source==='simulasi' ? 10 : quizQuestions[quizGameType].length;
+    document.getElementById('cert-score-text').textContent = `Skor: ${score}/${total}`;
+    showScreen('certificate');
+}
+
+// ===== DATA SDK =====
+async function saveScore(type, score) {
+    if(currentData.length >= 999) return;
+    const record = {
+        student_name: studentName,
+        quiz_score: type==='kuis' ? score : 0,
+        simulation_score: type==='simulasi' ? score : 0,
+        total_score: score,
+        completed_at: new Date().toISOString()
+    };
+    const result = await window.dataSdk.create(record);
+    if(!result.isOk) console.error('Save failed');
+}
+
+const dataHandler = {
+    onDataChanged(data) { currentData = data; }
+};
+
+// ===== INIT =====
+document.addEventListener('DOMContentLoaded', async () => {
+    lucide.createIcons();
+    const initResult = await window.dataSdk.init(dataHandler);
+    // Start simulasi when screen shown
+    const observer = new MutationObserver(() => {
+        if(document.getElementById('simulasi').classList.contains('active') && simIndex===0) startSimulasi();
+    });
+    observer.observe(document.getElementById('simulasi'), {attributes:true});
+});
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9fe0433263b0b5be',t:'MTc3OTE2MzkzNy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
+</body></html>
